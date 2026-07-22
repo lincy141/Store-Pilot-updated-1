@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>StorePilot — Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">🧾 <span>StorePilot</span></div>
+
+    <button class="nav-item active" data-view="dashboard"><span class="ic">📊</span><span class="label">Dashboard</span></button>
+    <button class="nav-item" data-view="products"><span class="ic">📦</span><span class="label">Products</span></button>
+    <button class="nav-item" data-view="billing"><span class="ic">🧾</span><span class="label">Billing</span></button>
+    <button class="nav-item" data-view="customers"><span class="ic">👥</span><span class="label">Customers</span></button>
+    <button class="nav-item" data-view="suppliers"><span class="ic">🚚</span><span class="label">Suppliers</span></button>
+    <button class="nav-item" data-view="reports"><span class="ic">📈</span><span class="label">Reports</span></button>
+    <button class="nav-item" id="navAIAssistant"><span class="ic">🤖</span><span class="label">AI Assistant</span></button>
+
+    <div class="nav-divider"></div>
+
+    <button class="nav-item" data-target="storeProfileSection"><span class="ic">🏪</span><span class="label">Store Profile</span></button>
+    <button class="nav-item" data-target="experienceSection"><span class="ic">⭐</span><span class="label">Experience</span></button>
+    <button class="nav-item" data-target="trustSection"><span class="ic">❤️</span><span class="label">Customer Trust</span></button>
+    <button class="nav-item" data-target="gallerySection"><span class="ic">🖼️</span><span class="label">Gallery</span></button>
+    <button class="nav-item" data-target="certificateSection"><span class="ic">📜</span><span class="label">Certificates</span></button>
+    <button class="nav-item" data-target="qualitySection"><span class="ic">🥗</span><span class="label">Product Quality</span></button>
+    <button class="nav-item" data-target="settingsSection"><span class="ic">⚙️</span><span class="label">Settings</span></button>
+
+    <div class="sidebar-foot">
+      <div class="toggle-row">
+        <span>Dark mode</span>
+        <button class="switch" id="darkToggle"></button>
+      </div>
+      <button class="logout-btn" id="logoutBtn">Log out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ============ DASHBOARD ============ -->
+    <section class="view active" id="view-dashboard">
+      <div class="topbar">
+        <h2>Dashboard</h2>
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div id="shopNameTag" style="color:var(--ink-soft);font-size:13px;"></div>
+          <div class="notif-wrap">
+            <button class="icon-btn notif-bell" id="notifBell">🔔<span class="notif-badge" id="notifBadge" style="display:none;">0</span></button>
+            <div class="notif-dropdown" id="notifDropdown"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total products</div>
+          <div class="stat-num mono" id="statProducts">0</div>
+          <div class="stat-sub">across all categories</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Low stock items</div>
+          <div class="stat-num mono red" id="statLowStock">0</div>
+          <div class="stat-sub">need reordering</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Today's sales</div>
+          <div class="stat-num mono green" id="statTodaySales">₹0</div>
+          <div class="stat-sub" id="statTodayCount">0 invoices</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total customers</div>
+          <div class="stat-num mono" id="statCustomers">0</div>
+          <div class="stat-sub">in your ledger</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Today's profit</div>
+          <div class="stat-num mono green" id="statTodayProfit">₹0</div>
+          <div class="stat-sub">sale price − cost price</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Expiring soon</div>
+          <div class="stat-num mono red" id="statExpiring">0</div>
+          <div class="stat-sub">within 7 days</div>
+        </div>
+      </div>
+
+
+      <div class="charts-row">
+        <div class="card">
+          <div class="card-head"><h3>Sales — last 7 days</h3></div>
+          <canvas id="salesChart" height="180"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Top categories</h3></div>
+          <canvas id="categoryChart" height="180"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>Low stock alerts</h3></div>
+        <table id="lowStockTable">
+          <thead><tr><th>Product</th><th>Category</th><th>Stock left</th><th>Reorder at</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>⚠️ Expiring soon</h3></div>
+        <table id="expiryTable">
+          <thead><tr><th>Product</th><th>Batch</th><th>Expiry date</th><th>Days left</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>🤖 AI demand prediction <span style="font-weight:400;font-size:11px;color:var(--ink-soft);">(simple forecast — future version will use real ML)</span></h3></div>
+        <table id="predictionTable">
+          <thead><tr><th>Product</th><th>Sold last 7 days</th><th>Expected next 7 days</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ PRODUCTS ============ -->
+    <section class="view" id="view-products">
+      <div class="topbar">
+        <h2>Products</h2>
+        <div style="display:flex;gap:10px;">
+          <div class="search-box"><span>🔍</span><input type="text" id="productSearch" placeholder="Search name or barcode..."></div>
+          <button class="btn" id="exportExcelBtn">⬇️ Export</button>
+          <button class="btn" id="importExcelBtn">⬆️ Import</button>
+          <input type="file" id="importExcelInput" accept=".xlsx,.xls,.csv" style="display:none;">
+          <button class="btn btn-acc" id="addProductBtn">+ Add product</button>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th></th><th>Name</th><th>Category</th><th>Barcode</th><th>Price</th><th>Stock</th><th>Expiry</th><th>Status</th><th></th></tr></thead>
+          <tbody id="productsTableBody"></tbody>
+        </table>
+        <div class="empty-state" id="productsEmpty" style="display:none;">No products yet — add your first one.</div>
+      </div>
+    </section>
+
+    <!-- ============ BILLING ============ -->
+    <section class="view" id="view-billing">
+      <div class="topbar">
+        <h2>New bill</h2>
+        <div style="display:flex;gap:10px;">
+          <div class="search-box"><span>🔍</span><input type="text" id="billSearch" placeholder="Search product or scan barcode..."></div>
+          <button class="btn" id="billScanBtn">📷 Scan barcode</button>
+        </div>
+      </div>
+      <div class="bill-layout">
+        <div class="card">
+          <div class="card-head"><h3>Search results</h3></div>
+          <div id="billSearchResults" style="max-height:180px;overflow:auto;margin-bottom:10px;"></div>
+          <div class="card-head"><h3>Cart</h3></div>
+          <div id="cartItems"><div class="empty-state">Cart is empty — search a product above.</div></div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="field"><label>Customer</label>
+              <select id="billCustomerSelect" style="width:100%;padding:10px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);">
+                <option value="">Walk-in customer</option>
+              </select>
+            </div>
+            <div class="grid2">
+              <div class="field"><label>Discount type</label>
+                <select id="discountType" style="width:100%;padding:10px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);">
+                  <option value="none">No discount</option>
+                  <option value="percent">Percent (%)</option>
+                  <option value="flat">Flat (₹)</option>
+                </select>
+              </div>
+              <div class="field"><label>Discount value</label>
+                <input type="number" id="discountValue" min="0" step="0.01" value="0">
+              </div>
+            </div>
+            <div class="field"><label>WhatsApp number (for sharing bill)</label>
+              <input type="text" id="whatsappNumber" placeholder="e.g. 91XXXXXXXXXX (auto-fills from customer)">
+            </div>
+          </div>
+          <div class="receipt" id="receiptPreview">
+            <div class="receipt-top">
+              <div class="brand">🧾 <span id="rcptShopName">StorePilot</span></div>
+              <div style="font-size:11px;color:var(--ink-soft);" id="rcptDate"></div>
+            </div>
+            <div id="receiptLines"><div class="empty-state" style="padding:14px;">No items added</div></div>
+            <div class="receipt-row" id="rcptSubtotalRow" style="display:none;"><span>Subtotal</span><span class="mono" id="rcptSubtotal">₹0.00</span></div>
+            <div class="receipt-row" id="rcptDiscountRow" style="display:none;color:var(--red);"><span>Discount</span><span class="mono" id="rcptDiscount">−₹0.00</span></div>
+            <div class="receipt-total"><span>Total</span><span class="mono" id="receiptTotal">₹0.00</span></div>
+            <div class="receipt-row" id="rcptPointsRow" style="color:var(--sage);"><span>Loyalty points earned</span><span class="mono" id="rcptPoints">0</span></div>
+          </div>
+          <button class="btn btn-acc" style="width:100%;margin-top:12px;" id="generateInvoiceBtn">Generate PDF invoice</button>
+          <button class="btn" style="width:100%;margin-top:8px;" id="shareWhatsappBtn" disabled>📤 Share bill on WhatsApp</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CUSTOMERS ============ -->
+    <section class="view" id="view-customers">
+      <div class="topbar">
+        <h2>Customers</h2>
+        <button class="btn btn-acc" id="addCustomerBtn">+ Add customer</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Name</th><th>Phone</th><th>Address</th><th>Loyalty pts</th><th></th></tr></thead>
+          <tbody id="customersTableBody"></tbody>
+        </table>
+        <div class="empty-state" id="customersEmpty" style="display:none;">No customers yet.</div>
+      </div>
+    </section>
+
+    <!-- ============ SUPPLIERS ============ -->
+    <section class="view" id="view-suppliers">
+      <div class="topbar">
+        <h2>Suppliers</h2>
+        <button class="btn btn-acc" id="addSupplierBtn">+ Add supplier</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Name</th><th>Phone</th><th>Supplies</th><th>Products linked</th><th>Low stock</th><th></th></tr></thead>
+          <tbody id="suppliersTableBody"></tbody>
+        </table>
+        <div class="empty-state" id="suppliersEmpty" style="display:none;">No suppliers yet.</div>
+      </div>
+    </section>
+
+    <!-- ============ REPORTS ============ -->
+    <section class="view" id="view-reports">
+      <div class="topbar"><h2>Reports</h2></div>
+      <div class="card">
+        <div class="card-head"><h3>Revenue — last 30 days</h3></div>
+        <canvas id="revenueChart" height="140"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Recent invoices</h3></div>
+        <table>
+          <thead><tr><th>Invoice #</th><th>Customer</th><th>Items</th><th>Total</th><th>Date</th></tr></thead>
+          <tbody id="invoicesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ STORE PROFILE ============ -->
+    <section class="view" id="storeProfileSection">
+      <div class="topbar"><h2>Store Profile</h2></div>
+      <div class="card">
+        <div class="img-upload-row">
+          <div class="img-preview" id="profileLogoPreview">🏪</div>
+          <div>
+            <input type="file" id="profileLogoInput" accept="image/*" style="font-size:12px;">
+            <div style="font-size:11px;color:var(--ink-soft);margin-top:4px;">Store logo — shown across your dashboard</div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Shop name</label><input id="profileShopName"></div>
+          <div class="field"><label>Owner name</label><input id="profileOwnerName"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Phone</label><input id="profilePhone"></div>
+          <div class="field"><label>GST number</label><input id="profileGST"></div>
+        </div>
+        <div class="field"><label>Address</label><input id="profileAddress"></div>
+        <div class="field"><label>Business hours</label><input id="profileHours" placeholder="e.g. Mon–Sat, 9 AM – 9 PM"></div>
+        <div class="grid2">
+          <div class="field"><label>Instagram handle</label><input id="profileInstagram" placeholder="@yourstore"></div>
+          <div class="field"><label>WhatsApp business number</label><input id="profileWhatsappNum" placeholder="91XXXXXXXXXX"></div>
+        </div>
+        <button class="btn btn-acc" id="saveProfileBtn">Save profile</button>
+      </div>
+    </section>
+
+    <!-- ============ EXPERIENCE ============ -->
+    <section class="view" id="experienceSection">
+      <div class="topbar">
+        <h2>Experience</h2>
+        <button class="btn btn-acc" id="addMilestoneBtn">+ Add milestone</button>
+      </div>
+      <div class="card">
+        <div id="milestoneTimeline"></div>
+        <div class="empty-state" id="milestoneEmpty" style="display:none;">No milestones added yet — share your store's journey, awards, or years of service.</div>
+      </div>
+    </section>
+
+    <!-- ============ CUSTOMER TRUST ============ -->
+    <section class="view" id="trustSection">
+      <div class="topbar">
+        <h2>Customer Trust</h2>
+        <button class="btn btn-acc" id="addTestimonialBtn">+ Add testimonial</button>
+      </div>
+      <div class="stats-grid" id="trustStatsGrid">
+        <div class="stat-card">
+          <div class="stat-label">Average rating</div>
+          <div class="stat-num mono green" id="trustAvgRating">—</div>
+          <div class="stat-sub">out of 5 stars</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Testimonials</div>
+          <div class="stat-num mono" id="trustCount">0</div>
+          <div class="stat-sub">from happy customers</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Loyal customers</div>
+          <div class="stat-num mono" id="trustLoyalCount">0</div>
+          <div class="stat-sub">earning loyalty points</div>
+        </div>
+      </div>
+      <div class="testimonial-grid" id="testimonialGrid"></div>
+      <div class="empty-state" id="testimonialEmpty" style="display:none;">No testimonials yet — add one from a happy customer.</div>
+    </section>
+
+    <!-- ============ GALLERY ============ -->
+    <section class="view" id="gallerySection">
+      <div class="topbar">
+        <h2>Gallery</h2>
+        <button class="btn btn-acc" id="addGalleryBtn">+ Add photo</button>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+      <div class="empty-state" id="galleryEmpty" style="display:none;">No photos yet — add store or product photos to showcase your business.</div>
+    </section>
+
+    <!-- ============ CERTIFICATES ============ -->
+    <section class="view" id="certificateSection">
+      <div class="topbar">
+        <h2>Certificates</h2>
+        <button class="btn btn-acc" id="addCertificateBtn">+ Add certificate</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th></th><th>Name</th><th>Issued by</th><th>Expiry</th><th></th></tr></thead>
+          <tbody id="certificatesTableBody"></tbody>
+        </table>
+        <div class="empty-state" id="certificatesEmpty" style="display:none;">No certificates uploaded yet — add FSSAI, GST, or shop license copies.</div>
+      </div>
+    </section>
+
+    <!-- ============ PRODUCT QUALITY ============ -->
+    <section class="view" id="qualitySection">
+      <div class="topbar">
+        <h2>Product Quality</h2>
+        <button class="btn btn-acc" id="addQualityBtn">+ Add standard</button>
+      </div>
+      <div class="card">
+        <div id="qualityList"></div>
+        <div class="empty-state" id="qualityEmpty" style="display:none;">No quality standards listed yet — e.g. "Cold chain maintained for dairy" or "Daily freshness checks".</div>
+      </div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section class="view" id="settingsSection">
+      <div class="topbar"><h2>Settings</h2></div>
+      <div class="card">
+        <div class="card-head"><h3>Billing preferences</h3></div>
+        <div class="grid2">
+          <div class="field"><label>Currency symbol</label><input id="settingsCurrency" value="₹" maxlength="3"></div>
+          <div class="field"><label>Default low-stock limit</label><input id="settingsLowStock" type="number" value="5"></div>
+        </div>
+        <div class="field"><label>Invoice number prefix (cosmetic — shown before the number)</label><input id="settingsInvoicePrefix" placeholder="e.g. INV-"></div>
+        <button class="btn btn-acc" id="saveSettingsBtn">Save settings</button>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Notifications</h3></div>
+        <div class="toggle-row"><span>Low stock alerts</span><button class="switch" id="notifyLowStockToggle"></button></div>
+        <div class="toggle-row"><span>Expiry alerts</span><button class="switch" id="notifyExpiryToggle"></button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Account</h3></div>
+        <div style="font-size:13px;color:var(--ink-soft);">Signed in as <strong id="settingsAccountEmail"></strong></div>
+      </div>
+    </section>
+<!-- AI Assistant (floating widget) -->
+<button class="ai-fab" id="aiFab" title="StorePilot AI Assistant">🤖</button>
+
+<section class="ai-card" id="aiPanel">
+  <div class="ai-card-head">
+    <h2>🤖 StorePilot AI Assistant</h2>
+    <div class="ai-head-actions">
+      <button class="icon-btn" id="aiClearBtn" title="Clear chat">🗑️</button>
+      <button class="icon-btn" id="aiCloseBtn" title="Close">✕</button>
+    </div>
+  </div>
+
+  <div id="aiChatBox" class="ai-chat-box">
+    <div class="ai-reply">👋 Hi! Ask me about your sales, profit, stock, or say "give me business tips".</div>
+  </div>
+
+  <div class="ai-suggestions" id="aiSuggestions">
+    <button class="ai-chip" data-q="What are today's sales?">Today's sales</button>
+    <button class="ai-chip" data-q="Which products are low on stock?">Low stock</button>
+    <button class="ai-chip" data-q="Give me business tips">Business tips</button>
+    <button class="ai-chip" data-q="What is my profit this week?">Weekly profit</button>
+  </div>
+
+  <div class="ai-input">
+    <button class="ai-mic-btn" id="aiMicBtn" title="Voice input">🎤</button>
+    <input type="text" id="aiQuestion" placeholder="Ask anything about your business...">
+    <button id="askAI">Ask</button>
+  </div>
+</section>
+  </main>
+</div>
+
+<!-- ============ MODAL (shared for product/customer/supplier forms) ============ -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- ============ SCANNER MODAL ============ -->
+<div class="modal-bg" id="scannerBg">
+  <div class="modal">
+    <h3>📷 Scan barcode</h3>
+    <div id="scannerBox"></div>
+    <div class="modal-actions">
+      <button class="btn" id="scannerCloseBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/billing.js"></script>
+<script src="js/ai-assistant.js"></script>
+<script src="js/business-profile.js"></script>
+</body>
+</html>
